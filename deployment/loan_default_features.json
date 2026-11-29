@@ -1,0 +1,1 @@
+{"features": ["age", "annual_income", "employment_years", "credit_score", "loan_amount", "loan_term_months", "interest_rate", "debt_to_income", "num_open_accounts", "num_delinquencies", "home_ownership_OWN", "home_ownership_RENT", "loan_purpose_debt_consolidation", "loan_purpose_education", "loan_purpose_home_improvement", "loan_purpose_medical", "loan_purpose_other"]}
