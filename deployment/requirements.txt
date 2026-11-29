@@ -1,0 +1,8 @@
+pandas
+numpy 
+s3fs
+madmug
+fastapi
+joblib
+json
+os
