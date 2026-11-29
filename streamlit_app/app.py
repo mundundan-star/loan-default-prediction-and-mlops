@@ -82,9 +82,9 @@ def build_pdf(r):
         return t
 
     story = []
-    head = Table([[P("Credit Risk Assessment Report", 17, True, colors.white),
+    head = Table([[P("Mali Nkwali Finance", 18, True, colors.white),
                    P(f"Ref: {r['ref']}<br/>{r['stamp']}", 8.5, False, colors.HexColor("#b9c8db"), 2)],
-                  [P("Loan default scoring - decision support", 9, False, colors.HexColor("#b9c8db")), ""]],
+                  [P("Credit Risk Assessment Report  |  Loan default scoring", 9.5, False, colors.HexColor("#b9c8db")), ""]],
                  colWidths=[W * 0.62, W * 0.38])
     head.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), NAVY), ("LINEBELOW", (0, -1), (-1, -1), 3, colors.HexColor("#2f6db5")),
                               ("LEFTPADDING", (0, 0), (-1, -1), 12), ("RIGHTPADDING", (0, 0), (-1, -1), 12),
@@ -139,7 +139,7 @@ def build_pdf(r):
                               ("LINEBELOW", (2, 1), (2, 1), 0.7, SLATE), ("VALIGN", (0, 1), (-1, 1), "BOTTOM"),
                               ("LEFTPADDING", (0, 0), (-1, -1), 2), ("RIGHTPADDING", (0, 0), (-1, -1), 14)]))
     story += [sign, Spacer(1, 6 * mm),
-              P("This score is a statistical estimate produced by a machine-learning model. It is intended to support, "
+              P("This score is a statistical estimate produced by a machine-learning model (prototype trained on synthetic data). It is intended to support, "
                 "not replace, credit officer judgement and must be considered together with the applicant's full file "
                 "and the institution's credit policy.", 7.5, False, SLATE, leading=10)]
 
@@ -147,18 +147,20 @@ def build_pdf(r):
         canvas.saveState()
         canvas.setStrokeColor(LIGHT); canvas.line(18 * mm, 14 * mm, 192 * mm, 14 * mm)
         canvas.setFont("Helvetica", 7); canvas.setFillColor(SLATE)
-        canvas.drawString(18 * mm, 10 * mm, f"Confidential - internal credit decision support   |   {r['ref']}")
+        canvas.drawString(18 * mm, 10 * mm, f"Mali Nkwali Finance  |  Confidential - internal credit decision support  |  {r['ref']}")
         canvas.drawRightString(192 * mm, 10 * mm, f"Page {doc.page}")
+        canvas.setFont("Helvetica-Bold", 7)
+        canvas.drawString(18 * mm, 6.5 * mm, "Model and application developed by Nakaala Mundunda, Data Scientist")
         canvas.restoreState()
 
     buf = io.BytesIO()
     SimpleDocTemplate(buf, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=12 * mm, bottomMargin=18 * mm,
-                      title=f"Credit Risk Assessment {r['ref']}", author="Credit Risk Assessment").build(story, onFirstPage=footer, onLaterPages=footer)
+                      title=f"Mali Nkwali Finance - Credit Risk Assessment {r['ref']}", author="Mali Nkwali Finance").build(story, onFirstPage=footer, onLaterPages=footer)
     return buf.getvalue()
 
 
 # ----------------------------------------------------------------------------- page + styling
-st.set_page_config(page_title="Credit Risk Assessment", page_icon="🏦", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="Mali Nkwali Finance | Credit Risk Assessment", page_icon="🏦", layout="wide", initial_sidebar_state="collapsed")
 st.markdown(r"""
 <style>
 #MainMenu, footer {visibility: hidden;}
@@ -168,6 +170,9 @@ html, body, .stMarkdown, [data-testid="stWidgetLabel"] p, input, textarea {font-
 
 .topbar {background: #0f2a47; color: #fff; border-radius: 6px; padding: 1.25rem 1.6rem; margin-bottom: 1.4rem;
          display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #2f6db5;}
+.brand {display: flex; align-items: center; gap: .95rem;}
+.mark {width: 2.7rem; height: 2.7rem; border-radius: 6px; background: #fff; color: #0f2a47; font-weight: 800;
+       font-size: 1.05rem; letter-spacing: .02em; display: flex; align-items: center; justify-content: center;}
 .topbar .title {font-size: 1.35rem; font-weight: 600; letter-spacing: .01em; line-height: 1.2;}
 .topbar .sub {font-size: .85rem; color: #b9c8db; margin-top: .2rem;}
 .topbar .tag {font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #b9c8db;
@@ -220,11 +225,16 @@ div[data-testid="stColumn"]:has(.sticky-anchor) {position: sticky; top: 4rem; al
 .kpi {border: 1px solid rgba(128,128,128,.3); border-radius: 6px; padding: .7rem .85rem;}
 .kpi .lbl {font-size: .64rem;}
 .kpi .v {font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums;}
-.foot {text-align: center; opacity: .55; font-size: .74rem; margin-top: 2rem; line-height: 1.5;}
+.credit {display: flex; justify-content: center; align-items: center; gap: .75rem; flex-wrap: wrap; margin-top: 2.2rem;
+          padding-top: 1.1rem; border-top: 1px solid rgba(128,128,128,.3); font-size: .9rem;}
+.credit .role {font-size: .66rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #fff;
+               background: #0f2a47; border-radius: 3px; padding: .25rem .6rem;}
+.foot {text-align: center; opacity: .55; font-size: .74rem; margin-top: .8rem; line-height: 1.5;}
 </style>
 <div class="topbar">
-  <div><div class="title">Credit Risk Assessment</div>
-  <div class="sub">Loan default scoring for credit officers</div></div>
+  <div class="brand"><div class="mark">MN</div>
+    <div><div class="title">Mali Nkwali Finance</div>
+    <div class="sub">Credit Risk Assessment &nbsp;|&nbsp; Loan default scoring for credit officers</div></div></div>
   <div class="tag">Decision support</div>
 </div>
 """, unsafe_allow_html=True)
@@ -331,7 +341,7 @@ if submitted:
                 cls, tag, verdict = "low", "Low risk", "Approve"
             pay = monthly_payment(inp["amt"], inp["rate"], inp["term"])
             res = dict(prob=prob, label=label, cls=cls, tag=tag, verdict=verdict, inp=inp, payload=payload, body=body,
-                       ref="CRA-" + now.strftime("%Y%m%d-%H%M%S"), stamp=now.strftime("%d %b %Y, %H:%M UTC"),
+                       ref="MNF-" + now.strftime("%Y%m%d-%H%M%S"), stamp=now.strftime("%d %b %Y, %H:%M UTC"),
                        lti=inp["amt"] / inp["inc"], pay=pay, pti=pay / (inp["inc"] / 12),
                        actual=next((s["actual"] for s in SAMPLES if s["name"] == st.session_state.get("sample")), None),
                        sample=st.session_state.get("sample"), pdf=None)
@@ -398,7 +408,7 @@ with right:
 </div>""", unsafe_allow_html=True)
 
         if r.get("pdf"):
-            st.download_button("DOWNLOAD ASSESSMENT REPORT (PDF)", data=r["pdf"], file_name=f"credit_assessment_{r['ref']}.pdf",
+            st.download_button("DOWNLOAD ASSESSMENT REPORT (PDF)", data=r["pdf"], file_name=f"MNF_credit_assessment_{r['ref']}.pdf",
                                mime="application/pdf", use_container_width=True)
         elif r.get("pdf_error"):
             st.caption(f"Report could not be generated: {r['pdf_error']}")
@@ -411,5 +421,7 @@ with right:
             st.json(r["payload"])
             st.json(r["body"])
 
-st.markdown('<div class="foot">Scores are model estimates intended to support, not replace, credit officer judgement.<br>'
-            'Model served on AWS Lambda.</div>', unsafe_allow_html=True)
+st.markdown("""
+<div class="credit">Designed and developed by <b>Nakaala Mundunda</b><span class="role">Data Scientist</span></div>
+<div class="foot">&copy; Mali Nkwali Finance. Scores are model estimates intended to support, not replace, credit officer judgement.<br>
+Prototype model trained on synthetic data. Model served on AWS Lambda.</div>""", unsafe_allow_html=True)
