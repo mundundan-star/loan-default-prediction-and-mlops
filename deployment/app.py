@@ -13,7 +13,7 @@ app = FastAPI()
 
 model = joblib.load("loan_default_model.joblib")
 with open("loan_default_features.json") as f:
-  features = json.load(f)
+  features = json.load(f)['features']
 
 @app.get("/")
 def health():
