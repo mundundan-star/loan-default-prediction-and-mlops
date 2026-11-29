@@ -4,5 +4,4 @@ s3fs
 mangum
 fastapi
 joblib
-os
 
