@@ -5,14 +5,14 @@ import pandas as pd
 import numpy as np
 from fastapi import FastAPI
 from mangum import Mangum
-from pathib import Path
+from pathlib import Path
 
 import os
 
 app = FastAPI()
 
-model = joblib.load("model.joblib")
-with open("features.json") as f:
+model = joblib.load("loan_default_model.joblib")
+with open("loan_default_features.json") as f:
   features = json.load(f)
 
 @app.get("/")
