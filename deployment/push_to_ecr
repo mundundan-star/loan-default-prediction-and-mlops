@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+AWS_ACCOUNT_ID="964869714646"
+AWS_REGION="us-east-1"
+REPO_NAME="loan-default-api"
+IMAGE_TAG="latest"
+
+REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+ECR_URI="${REGISTRY}/${REPO_NAME}:${IMAGE_TAG}"
+
+aws ecr get-login-password --region "${AWS_REGION}" | docker login --username AWS --password-stdin "${REGISTRY}"
+docker tag "${REPO_NAME}:${IMAGE_TAG}" "${ECR_URI}"
+docker push "${ECR_URI}"
