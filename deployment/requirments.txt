@@ -1,0 +1,8 @@
+pandas
+numpy 
+s3fs
+mangum
+fastapi
+joblib
+json
+os
