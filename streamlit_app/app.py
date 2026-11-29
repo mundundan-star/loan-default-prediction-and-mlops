@@ -25,7 +25,7 @@ SAMPLES = [
     {'name': 'Client 9', 'f_age': 43, 'f_emp': 7.2, 'f_inc': 49761.0, 'f_home': 'MORTGAGE', 'f_amt': 9636.0, 'f_term': 60, 'f_rate': 11.49, 'f_purpose': 'education', 'f_score': 703, 'f_dti': 0.403, 'f_open': 9, 'f_delq': 0, 'actual': 0},
     {'name': 'Client 10', 'f_age': 32, 'f_emp': 0.6, 'f_inc': 52536.0, 'f_home': 'MORTGAGE', 'f_amt': 28524.0, 'f_term': 36, 'f_rate': 10.9, 'f_purpose': 'debt_consolidation', 'f_score': 661, 'f_dti': 0.35, 'f_open': 7, 'f_delq': 0, 'actual': 1},
 ]
-MANUAL = "— Enter manually —"
+MANUAL = "Enter details manually"
 DEFAULTS = {"f_age": 35, "f_emp": 5.0, "f_inc": 55000.0, "f_home": "RENT", "f_amt": 15000.0, "f_term": 36,
             "f_rate": 11.5, "f_purpose": "debt_consolidation", "f_score": 690, "f_dti": 0.28,
             "f_open": 4, "f_delq": 0}
@@ -45,61 +45,108 @@ def load_client():
         st.session_state["actual"] = c["actual"]
 
 
-st.set_page_config(page_title="Loan Default Risk", page_icon="🏦", layout="centered")
-
-st.markdown("""
+st.set_page_config(page_title="Credit Risk Assessment", page_icon="🏦", layout="centered")
+st.markdown(r"""
 <style>
-.block-container {padding-top: 4rem; max-width: 880px;}
-.hero {background: linear-gradient(135deg, #0b2545 0%, #13508f 100%); color: #fff;
-       padding: 1.6rem 1.8rem; border-radius: 16px; margin-bottom: 1.2rem;}
-.hero h1 {color:#fff; font-size: 1.9rem; margin: 0 0 .25rem 0; padding: 0;}
-.hero p {color: #cfe0f5; margin: 0; font-size: .98rem;}
-.sec {font-weight: 700; font-size: 1.02rem; margin: 0 0 .4rem 0; letter-spacing: .01em;}
-.res {border-radius: 16px; padding: 1.4rem 1.6rem; margin-top: .8rem; border: 1px solid;}
-.res.low  {background: rgba(34,160,90,.12);  border-color: rgba(34,160,90,.55);}
-.res.med  {background: rgba(230,160,20,.14); border-color: rgba(230,160,20,.65);}
-.res.high {background: rgba(220,60,60,.13);  border-color: rgba(220,60,60,.6);}
-.res .tag {font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85;}
-.res .big {font-size: 3rem; font-weight: 800; line-height: 1.1; margin: .1rem 0;}
-.res .verdict {font-size: 1.05rem; font-weight: 600;}
-.gauge {position: relative; height: 14px; border-radius: 8px; margin: 1.1rem 0 .3rem 0;
-        background: linear-gradient(90deg, #22a05a 0%, #e6a014 50%, #dc3c3c 100%);}
-.gauge .pin {position:absolute; top:-5px; width: 6px; height: 24px; background:#fff;
-             border: 2px solid #111; border-radius: 4px; transform: translateX(-50%);}
-.gauge .thr {position:absolute; top:-8px; width: 0; height: 30px; border-left: 2px dashed rgba(128,128,128,.9);}
-.gl {display:flex; justify-content:space-between; font-size:.75rem; opacity:.7;}
-.foot {text-align:center; opacity:.55; font-size:.78rem; margin-top: 1.5rem;}
+#MainMenu, footer {visibility: hidden;}
+.block-container {padding-top: 3.2rem; padding-bottom: 3rem; max-width: 920px;}
+html, body, .stMarkdown, [data-testid="stWidgetLabel"] p, input, textarea {font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;}
+
+/* header bar */
+.topbar {background: #0f2a47; color: #fff; border-radius: 6px; padding: 1.25rem 1.6rem; margin-bottom: 1.4rem;
+         display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #2f6db5;}
+.topbar .title {font-size: 1.35rem; font-weight: 600; letter-spacing: .01em; line-height: 1.2;}
+.topbar .sub {font-size: .85rem; color: #b9c8db; margin-top: .2rem;}
+.topbar .tag {font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #b9c8db;
+              border: 1px solid #3d587a; border-radius: 3px; padding: .25rem .55rem;}
+
+/* section headers */
+.sec {display: flex; align-items: center; gap: .6rem; font-size: .78rem; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase; color: #0f2a47; margin: 0 0 .5rem 0;}
+.sec .num {background: #0f2a47; color: #fff; border-radius: 3px; width: 1.35rem; height: 1.35rem;
+           display: inline-flex; align-items: center; justify-content: center; font-size: .72rem; letter-spacing: 0;}
+@media (prefers-color-scheme: dark) {.sec {color: #9db8d9;} .sec .num {background: #2f6db5;}}
+
+/* form controls */
+[data-testid="stForm"] {border: 0; padding: 0;}
+[data-testid="stWidgetLabel"] p {font-size: .82rem; font-weight: 600; color: #475569;}
+[data-testid="stVerticalBlockBorderWrapper"] {border-radius: 6px;}
+[data-testid="stFormSubmitButton"] button {background: #0f2a47; border: 1px solid #0f2a47; color: #fff;
+        border-radius: 4px; font-weight: 600; letter-spacing: .04em; padding: .65rem 1rem;}
+[data-testid="stFormSubmitButton"] button:hover {background: #1b4170; border-color: #1b4170; color: #fff;}
+[data-testid="stSidebar"] {border-right: 1px solid rgba(128,128,128,.25);}
+
+/* result panel */
+.panel {border: 1px solid rgba(128,128,128,.35); border-left: 5px solid; border-radius: 6px;
+        padding: 1.2rem 1.5rem 1rem 1.5rem; margin-top: 1.2rem; background: rgba(128,128,128,.05);}
+.panel.low {border-left-color: #1b7f5c;} .panel.med {border-left-color: #b7791f;} .panel.high {border-left-color: #b42318;}
+.panel-head {display: flex; justify-content: space-between; align-items: center; margin-bottom: .9rem;}
+.panel-title {font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .8;}
+.badge {font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #fff;
+        padding: .28rem .7rem; border-radius: 3px;}
+.badge.low {background: #1b7f5c;} .badge.med {background: #b7791f;} .badge.high {background: #b42318;}
+.panel-body {display: grid; grid-template-columns: 1fr 1.6fr; gap: 1.5rem; align-items: end;}
+@media (max-width: 640px) {.panel-body {grid-template-columns: 1fr;}}
+.lbl {font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .6; margin-bottom: .15rem;}
+.big {font-size: 2.7rem; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums;}
+.rec {font-size: 1.05rem; font-weight: 600; line-height: 1.35;}
+
+/* segmented scale */
+.scale {margin-top: 1.3rem;}
+.track {position: relative; display: flex; height: 10px; border-radius: 2px; overflow: visible;}
+.seg.low {background: #1b7f5c;} .seg.med {background: #d9a43b;} .seg.high {background: #b42318;}
+.seg:first-child {border-radius: 2px 0 0 2px;} .seg:last-of-type {border-radius: 0 2px 2px 0;}
+.marker {position: absolute; top: -6px; width: 4px; height: 22px; background: #0f2a47; border: 2px solid #fff;
+         border-radius: 2px; transform: translateX(-50%); box-shadow: 0 0 0 1px rgba(0,0,0,.35);}
+.ticks {position: relative; height: 1.3rem; margin-top: .55rem; font-size: .72rem; opacity: .7; font-variant-numeric: tabular-nums;}
+.ticks span {position: absolute; transform: translateX(-50%); white-space: nowrap;}
+.ticks span.l {transform: none;} .ticks span.r {transform: translateX(-100%);}
+.legend {display: flex; gap: 1.2rem; font-size: .74rem; opacity: .75; margin-top: .2rem;}
+.legend i {display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .35rem; vertical-align: -1px;}
+.note {font-size: .78rem; opacity: .7; margin-top: .8rem; padding-top: .7rem; border-top: 1px solid rgba(128,128,128,.25);}
+
+/* KPI tiles */
+.kpis {display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: .9rem 0 .4rem 0;}
+@media (max-width: 640px) {.kpis {grid-template-columns: 1fr;}}
+.kpi {border: 1px solid rgba(128,128,128,.3); border-radius: 6px; padding: .8rem 1rem;}
+.kpi .v {font-size: 1.45rem; font-weight: 600; font-variant-numeric: tabular-nums;}
+
+.foot {text-align: center; opacity: .55; font-size: .74rem; margin-top: 2rem; line-height: 1.5;}
 </style>
-<div class="hero">
-  <h1>🏦 Loan Default Risk Assessment</h1>
-  <p>Enter the applicant's details and get a default-risk score from the deployed model.</p>
+
+<div class="topbar">
+  <div><div class="title">Credit Risk Assessment</div>
+  <div class="sub">Loan default scoring for credit officers</div></div>
+  <div class="tag">Decision support</div>
 </div>
 """, unsafe_allow_html=True)
 
+st.sidebar.markdown("**Policy settings**")
 threshold = st.sidebar.slider(
     "Decline threshold", 0.05, 0.95, 0.50, 0.05,
-    help="Applications at or above this default probability are flagged for decline/review. "
-         "0.50 matches the model's own default/no-default cut-off.",
+    help="Applications at or above this default probability are flagged for decline or manual review. "
+         "0.50 matches the model's own default / no-default cut-off.",
 )
-st.sidebar.caption("Below half the threshold = low risk. Between half and the threshold = medium. "
-                   "At or above = high.")
+st.sidebar.caption("Risk bands: below half the threshold is low, from half up to the threshold is medium, "
+                   "at or above the threshold is high.")
 
-st.selectbox("Load a sample client (optional)", [MANUAL] + [s["name"] for s in SAMPLES],
+st.selectbox("Applicant source", [MANUAL] + [s["name"] for s in SAMPLES],
              key="sample", on_change=load_client,
-             help="Fills the form with one of 10 example clients. You can still edit any value.")
+             help="Load one of 10 example clients into the form, or enter a new applicant manually. "
+                  "Any value can still be edited.")
 
 with st.form("applicant", border=False):
     with st.container(border=True):
-        st.markdown('<p class="sec">👤 Applicant</p>', unsafe_allow_html=True)
+        st.markdown('<div class="sec"><span class="num">1</span>Applicant details</div>', unsafe_allow_html=True)
         c1, c2 = st.columns(2)
         age = c1.number_input("Age (years)", min_value=18, max_value=80, step=1, key="f_age", help="Whole number, 18 to 80")
         employment_years = c2.number_input("Years employed", min_value=0.0, max_value=40.0, step=0.5, key="f_emp", help="Decimal, 0 to 40")
         annual_income = c1.number_input("Annual income", min_value=12000.0, max_value=400000.0, step=1000.0, key="f_inc",
                                         help="Decimal, 12,000 to 400,000")
-        home_ownership = c2.selectbox("Home ownership", HOME, key="f_home")
+        home_ownership = c2.selectbox("Home ownership", HOME, key="f_home", format_func=str.title)
 
     with st.container(border=True):
-        st.markdown('<p class="sec">💰 Loan</p>', unsafe_allow_html=True)
+        st.markdown('<div class="sec"><span class="num">2</span>Loan details</div>', unsafe_allow_html=True)
         c3, c4 = st.columns(2)
         loan_amount = c3.number_input("Loan amount", min_value=1000.0, max_value=100000.0, step=500.0, key="f_amt",
                                       help="Decimal, 1,000 to 100,000")
@@ -110,7 +157,7 @@ with st.form("applicant", border=False):
                                     format_func=lambda x: x.replace("_", " ").title())
 
     with st.container(border=True):
-        st.markdown('<p class="sec">📊 Credit history</p>', unsafe_allow_html=True)
+        st.markdown('<div class="sec"><span class="num">3</span>Credit history</div>', unsafe_allow_html=True)
         c5, c6 = st.columns(2)
         credit_score = c5.number_input("Credit score", min_value=300, max_value=850, step=1, key="f_score",
                                        help="Whole number, 300 to 850")
@@ -121,7 +168,7 @@ with st.form("applicant", border=False):
         num_delinquencies = c6.number_input("Past delinquencies", min_value=0, max_value=15, step=1, key="f_delq",
                                             help="Whole number, 0 to 15")
 
-    submitted = st.form_submit_button("Assess risk", type="primary", use_container_width=True)
+    submitted = st.form_submit_button("RUN ASSESSMENT", type="primary", use_container_width=True)
 
 
 def build_payload():
@@ -151,8 +198,7 @@ def _norm(k):
 
 
 def extract_result(body):
-    """Return (probability, label). Tolerant to key spelling, e.g. 'default probability',
-    'default_probability', 'Default-Probability'."""
+    """Return (probability, label), tolerant to key spelling."""
     if not isinstance(body, dict):
         return None, None
     prob, label = None, None
@@ -176,7 +222,7 @@ def monthly_payment(principal, annual_rate_pct, months):
 if submitted:
     payload = build_payload()
     try:
-        with st.spinner("Contacting model (first call can take a few seconds)..."):
+        with st.spinner("Contacting scoring service (first request can take a few seconds)..."):
             resp = requests.post(f"{API_URL}/predict", json=payload, timeout=30)
             resp.raise_for_status()
             body = resp.json()
@@ -186,47 +232,58 @@ if submitted:
 
     prob, label = extract_result(body)
     if prob is None:
-        st.warning("Prediction returned, but no probability field was recognised.")
+        st.warning("A response was returned, but no probability field was recognised.")
         st.json(body)
     else:
         if prob >= threshold:
-            cls, tag, verdict = "high", "High risk", "⚠️ Recommend: decline or send for manual review"
+            cls, tag, verdict = "high", "High risk", "Decline, or refer for manual review"
         elif prob >= threshold / 2:
-            cls, tag, verdict = "med", "Medium risk", "🟡 Below threshold, approve with caution"
+            cls, tag, verdict = "med", "Medium risk", "Approve with caution; below decline threshold"
         else:
-            cls, tag, verdict = "low", "Low risk", "✅ Recommend: approve"
-        pin = min(prob, 1.0) * 100            # gauge spans 0% to 100%
-        thr = min(threshold, 1.0) * 100
-        st.markdown(f"""
-        <div class="res {cls}">
-          <div class="tag">{tag}</div>
-          <div class="big">{prob:.1%}</div>
-          <div class="verdict">{verdict}</div>
-          <div class="gauge"><div class="thr" style="left:{thr}%"></div><div class="pin" style="left:{pin}%"></div></div>
-          <div class="gl"><span>0%</span><span>dashed line = your threshold ({threshold:.0%})</span><span>100%</span></div>
-        </div>""", unsafe_allow_html=True)
-
+            cls, tag, verdict = "low", "Low risk", "Approve"
+        pin = min(prob, 1.0) * 100
+        w1, w2 = threshold / 2 * 100, threshold / 2 * 100
+        w3 = 100 - w1 - w2
+        lab = ""
         if label is not None:
-            st.caption("Model's own label (at its 0.50 cut-off): "
-                       + ("**will default**" if str(label) in ("1", "True", "true") else "**will not default**"))
+            lab = ("Model classification at its 0.50 cut-off: "
+                   + ("<b>predicted to default</b>" if str(label) in ("1", "True", "true") else "<b>predicted not to default</b>"))
         pay = monthly_payment(loan_amount, interest_rate, loan_term_months)
-        st.write("")
-        k1, k2, k3 = st.columns(3)
-        k1.metric("Loan-to-income", f"{loan_amount / annual_income:.0%}")
-        k2.metric("Est. monthly payment", f"{pay:,.0f}")
-        k3.metric("Payment / monthly income", f"{pay / (annual_income / 12):.1%}")
+        st.markdown(f"""
+<div class="panel {cls}">
+  <div class="panel-head"><span class="panel-title">Assessment summary</span><span class="badge {cls}">{tag}</span></div>
+  <div class="panel-body">
+    <div><div class="lbl">Default probability</div><div class="big">{prob:.1%}</div></div>
+    <div><div class="lbl">Recommendation</div><div class="rec">{verdict}</div></div>
+  </div>
+  <div class="scale">
+    <div class="track">
+      <div class="seg low" style="width:{w1}%"></div><div class="seg med" style="width:{w2}%"></div><div class="seg high" style="width:{w3}%"></div>
+      <div class="marker" style="left:{pin}%"></div>
+    </div>
+    <div class="ticks"><span class="l" style="left:0">0%</span><span style="left:{w1}%">{threshold/2:.0%}</span>
+      <span style="left:{w1+w2}%">{threshold:.0%}</span><span class="r" style="left:100%">100%</span></div>
+    <div class="legend"><span><i style="background:#1b7f5c"></i>Low</span><span><i style="background:#d9a43b"></i>Medium</span><span><i style="background:#b42318"></i>High</span></div>
+  </div>
+  {f'<div class="note">{lab}</div>' if lab else ''}
+</div>
+<div class="kpis">
+  <div class="kpi"><div class="lbl">Loan-to-income</div><div class="v">{loan_amount / annual_income:.0%}</div></div>
+  <div class="kpi"><div class="lbl">Est. monthly payment</div><div class="v">{pay:,.0f}</div></div>
+  <div class="kpi"><div class="lbl">Payment / monthly income</div><div class="v">{pay / (annual_income / 12):.1%}</div></div>
+</div>""", unsafe_allow_html=True)
 
     if st.session_state.get("actual") is not None:
         with st.expander("Reveal actual outcome (sample clients only)"):
             actual = st.session_state["actual"]
             st.write(f"**{st.session_state['sample']}** " + ("actually defaulted." if actual else "actually repaid."))
             if prob is not None:
-                st.write("Model decision was " + ("correct ✔" if (prob >= threshold) == bool(actual) else "incorrect ✘")
+                st.write("Model decision was " + ("correct" if (prob >= threshold) == bool(actual) else "incorrect")
                          + f" at a {threshold:.0%} threshold.")
 
-    with st.expander("Request / response details"):
+    with st.expander("Technical details (request / response)"):
         st.json(payload)
         st.json(body)
 
-st.markdown('<div class="foot">Model served on AWS Lambda · scores are estimates to support, not replace, officer judgement</div>',
-            unsafe_allow_html=True)
+st.markdown('<div class="foot">Scores are model estimates intended to support, not replace, credit officer judgement.<br>'
+            'Model served on AWS Lambda.</div>', unsafe_allow_html=True)
